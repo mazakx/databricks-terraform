@@ -1,0 +1,6 @@
+*.tfstate
+*.tfstate.*
+.DS_Store
+*.hcl
+*.json
+*/.terraform/*
