@@ -32,10 +32,11 @@ output "spoke_workspace_network_cidr_blocks" {
   value       = length(module.spoke_network) > 0 ? module.spoke_network[0].network_cidr_blocks : {}
 }
 
-output "spoke_firewall_rule_collection_group_id" {
-  description = "ID of the spoke firewall rule collection group, if created"
-  value       = length(azurerm_firewall_policy_rule_collection_group.spoke) > 0 ? azurerm_firewall_policy_rule_collection_group.spoke[0].id : null
-}
+# firewall related so we comment it out
+# output "spoke_firewall_rule_collection_group_id" {
+#   description = "ID of the spoke firewall rule collection group, if created"
+#   value       = length(azurerm_firewall_policy_rule_collection_group.spoke) > 0 ? azurerm_firewall_policy_rule_collection_group.spoke[0].id : null
+# }
 
 output "spoke_network_policy_id" {
   description = "ID of the spoke network policy, if created"

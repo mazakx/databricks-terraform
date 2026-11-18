@@ -28,15 +28,17 @@ output "tags" {
   value       = var.tags
 }
 
-output "route_table_id" {
-  description = "Route table ID"
-  value       = azurerm_route_table.this.id
-}
+# firewall related so we comment it out
+# output "route_table_id" {
+#   description = "Route table ID"
+#   value       = azurerm_route_table.this.id
+# }
 
-output "ipgroup_id" {
-  description = "IP group ID"
-  value       = azurerm_ip_group.this.id
-}
+# firewall related so we comment it out
+# output "ipgroup_id" {
+#   description = "IP group ID"
+#   value       = azurerm_ip_group.this.id
+# }
 
 output "metastore_id" {
   value       = length(databricks_metastore.this) > 0 ? databricks_metastore.this[0].id : null
@@ -84,7 +86,8 @@ output "network_cidr_blocks" {
   value       = module.hub_network.network_cidr_blocks
 }
 
-output "firewall_policy_id" {
-  description = "Firewall policy ID"
-  value       = length(azurerm_firewall_policy.this) > 0 ? azurerm_firewall_policy.this[0].id : null
-}
+# firewall related so we comment it out
+# output "firewall_policy_id" {
+#   description = "Firewall policy ID"
+#   value       = length(azurerm_firewall_policy.this) > 0 ? azurerm_firewall_policy.this[0].id : null
+# }

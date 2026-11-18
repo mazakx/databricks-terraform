@@ -30,7 +30,7 @@ module "hub" {
   public_repos             = var.allowed_fqdns
   resource_suffix          = var.hub_resource_suffix
   is_kms_enabled           = var.cmk_enabled
-  is_firewall_enabled      = true
+  is_firewall_enabled      = false # because we're going with a NAT Gateway
   client_config            = data.azurerm_client_config.current
   databricks_app_reg       = data.azuread_service_principal.this
   is_unity_catalog_enabled = true

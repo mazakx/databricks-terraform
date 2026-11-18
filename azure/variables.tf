@@ -321,27 +321,27 @@ variable "catalog_force_destroy" {
 # Spoke Firewall Rules (BYO Hub with firewall management)
 # These variables are used when create_hub = false but you still want
 # SRA to manage firewall rules for spoke workspaces on an existing firewall.
-variable "create_spoke_firewall_rules" {
-  type        = bool
-  description = "(Optional) Whether to create firewall rules for spoke workspaces when using a BYO hub. Only valid when create_hub is false."
-  default     = false
+# variable "create_spoke_firewall_rules" {
+#   type        = bool
+#   description = "(Optional) Whether to create firewall rules for spoke workspaces when using a BYO hub. Only valid when create_hub is false."
+#   default     = false
 
-  validation {
-    condition     = var.create_spoke_firewall_rules ? !var.create_hub : true
-    error_message = "create_spoke_firewall_rules can only be true when create_hub is false. When create_hub is true, firewall rules are managed by the hub module."
-  }
-}
+#   validation {
+#     condition     = var.create_spoke_firewall_rules ? !var.create_hub : true
+#     error_message = "create_spoke_firewall_rules can only be true when create_hub is false. When create_hub is true, firewall rules are managed by the hub module."
+#   }
+# }
 
-variable "existing_firewall_policy_id" {
-  type        = string
-  description = "(Optional) The ID of the existing Azure Firewall Policy to attach spoke rules to. Required when create_spoke_firewall_rules is true."
-  default     = null
+# variable "existing_firewall_policy_id" {
+#   type        = string
+#   description = "(Optional) The ID of the existing Azure Firewall Policy to attach spoke rules to. Required when create_spoke_firewall_rules is true."
+#   default     = null
 
-  validation {
-    condition     = var.create_spoke_firewall_rules ? var.existing_firewall_policy_id != null : true
-    error_message = "existing_firewall_policy_id is required when create_spoke_firewall_rules is true."
-  }
-}
+#   validation {
+#     condition     = var.create_spoke_firewall_rules ? var.existing_firewall_policy_id != null : true
+#     error_message = "existing_firewall_policy_id is required when create_spoke_firewall_rules is true."
+#   }
+# }
 
 # ------------------------------------------------------------------
 # Spoke Network Policy (BYO Hub with serverless management)

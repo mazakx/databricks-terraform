@@ -26,6 +26,6 @@ locals {
   ncc_region_limit  = 10
 
   # Regional service tag names exactly as Azure publishes them (e.g. Sql.EastUS, Sql.USGovVirginia), keyed by lowercase
-  # service name. Empty when the firewall is disabled.
-  service_tags = { for service, tag in data.azurerm_network_service_tags.this : lower(service) => tag.name }
+  # service name. Empty when the firewall is disabled.=> which it is so we comment it out
+  # service_tags = { for service, tag in data.azurerm_network_service_tags.this : lower(service) => tag.name }
 }

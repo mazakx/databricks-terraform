@@ -15,8 +15,8 @@ module "hub_network" {
   location            = var.location
 
   # Reference resources created in firewall.tf
-  route_table_id = azurerm_route_table.this.id
-  ipgroup_id     = azurerm_ip_group.this.id
+  # route_table_id = azurerm_route_table.this.id
+  # ipgroup_id     = azurerm_ip_group.this.id
 
   virtual_network_peerings = var.virtual_network_peerings
 
@@ -35,9 +35,10 @@ module "hub_network" {
   }
 
   extra_subnets = {
-    AzureFirewallSubnet = {
-      name     = "AzureFirewallSubnet"
-      new_bits = 26 - split("/", var.vnet_cidr)[1]
-    }
+    # we comment this out because we have gotten rid of the firewall
+    # AzureFirewallSubnet = {
+    #   name     = "AzureFirewallSubnet"
+    #   new_bits = 26 - split("/", var.vnet_cidr)[1]
+    # }
   }
 }

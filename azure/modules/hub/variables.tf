@@ -36,11 +36,11 @@ variable "is_firewall_enabled" {
   default     = true
 }
 
-variable "firewall_sku" {
-  type        = string
-  description = "(Optional) SKU tier of the Firewall. Possible values are Premium, Standard and Basic"
-  default     = "Standard"
-}
+# variable "firewall_sku" {
+#   type        = string
+#   description = "(Optional) SKU tier of the Firewall. Possible values are Premium, Standard and Basic"
+#   default     = "Standard"
+# }
 
 variable "is_kms_enabled" {
   type        = bool
