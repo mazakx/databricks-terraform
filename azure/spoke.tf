@@ -262,3 +262,43 @@ resource "databricks_account_network_policy" "spoke" {
     }
   }
 }
+
+# NAT egress is created only for the SRA-managed spoke network. Existing
+# workspace networks retain their externally managed outbound configuration.
+resource "azurerm_public_ip" "spoke_nat" {
+  count = var.create_workspace_vnet && var.workspace_vnet != null ? 1 : 0
+
+  name                = "pip-${var.resource_suffix}-nat"
+  resource_group_name = local.resource_group_name
+  location            = var.location
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  ip_version          = "IPv4"
+  tags                = var.tags
+}
+
+resource "azurerm_nat_gateway" "spoke" {
+  count = var.create_workspace_vnet && var.workspace_vnet != null ? 1 : 0
+
+  name                = "nat-${var.resource_suffix}"
+  resource_group_name = local.resource_group_name
+  location            = var.location
+  sku_name            = "Standard"
+  tags                = var.tags
+}
+
+resource "azurerm_nat_gateway_public_ip_association" "spoke" {
+  count = var.create_workspace_vnet && var.workspace_vnet != null ? 1 : 0
+
+  nat_gateway_id       = azurerm_nat_gateway.spoke[0].id
+  public_ip_address_id = azurerm_public_ip.spoke_nat[0].id
+}
+
+# Both Databricks compute subnets share the same outbound public IP.
+# Private endpoint subnets do not need a NAT association.
+resource "azurerm_subnet_nat_gateway_association" "spoke" {
+  for_each = var.create_workspace_vnet && var.workspace_vnet != null ? toset(["host", "container"]) : toset([])
+
+  subnet_id      = module.spoke_network[0].subnet_ids[each.key]
+  nat_gateway_id = azurerm_nat_gateway.spoke[0].id
+}
