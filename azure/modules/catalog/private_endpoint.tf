@@ -7,7 +7,7 @@ resource "azurerm_private_endpoint" "dfs" {
   # Define the private service connection for the dfs resource
   private_service_connection {
     name                           = "${module.naming.private_service_connection.name}-dfs"
-    private_connection_resource_id = azurerm_storage_account.unity_catalog.id
+    private_connection_resource_id = azurerm_storage_account.data_storage_account.id
     is_manual_connection           = false
     subresource_names              = ["dfs"]
   }
@@ -26,7 +26,7 @@ module "ncc_dfs" {
 
   group_id                         = "dfs"
   network_connectivity_config_id   = var.ncc_id
-  resource_id                      = azurerm_storage_account.unity_catalog.id
+  resource_id                      = azurerm_storage_account.data_storage_account.id
   network_connectivity_config_name = var.ncc_name
 }
 
@@ -40,7 +40,7 @@ resource "azurerm_private_endpoint" "blob" {
   # Define the private service connection for the blob resource
   private_service_connection {
     name                           = "${module.naming.private_service_connection.name}-blob"
-    private_connection_resource_id = azurerm_storage_account.unity_catalog.id
+    private_connection_resource_id = azurerm_storage_account.data_storage_account.id
     is_manual_connection           = false
     subresource_names              = ["blob"]
   }
@@ -59,6 +59,6 @@ module "ncc_blob" {
 
   group_id                         = "blob"
   network_connectivity_config_id   = var.ncc_id
-  resource_id                      = azurerm_storage_account.unity_catalog.id
+  resource_id                      = azurerm_storage_account.data_storage_account.id
   network_connectivity_config_name = var.ncc_name
 }

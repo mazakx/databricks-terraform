@@ -1,6 +1,6 @@
 output "storage_account_id" {
   description = "ID of the Azure Storage Account for this catalog"
-  value       = azurerm_storage_account.unity_catalog.id
+  value       = azurerm_storage_account.data_storage_account.id
 }
 
 output "external_location_id" {

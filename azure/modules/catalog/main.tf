@@ -1,8 +1,8 @@
 locals {
   # If the user provides a storage account name, use it. If they do not, check if the resource_suffix was left defaulted. If it was, generate a unique storage account name, else use a non-unique storage account name (assuming the resource suffix is unique).
   storage_account_name   = coalesce(var.storage_account_name, "${module.naming.storage_account.name}uc")
-  uc_abfss_url           = "abfss://${azurerm_storage_container.unity_catalog.name}@${azurerm_storage_account.unity_catalog.primary_dfs_host}/"
-  access_connector_mi_id = azurerm_databricks_access_connector.unity_catalog.identity[0].principal_id
+  uc_abfss_url           = "abfss://${azurerm_storage_container.storage_account_container.name}@${azurerm_storage_account.data_storage_account.primary_dfs_host}/"
+  access_connector_mi_id = azurerm_databricks_access_connector.storage_access_identity.identity[0].principal_id
 }
 
 module "naming" {
@@ -11,22 +11,22 @@ module "naming" {
   suffix  = [var.resource_suffix]
 }
 
-resource "databricks_storage_credential" "unity_catalog" {
+resource "databricks_storage_credential" "uc_registered_storage_identity" {
   provider = databricks.workspace
 
   name          = "cred-${var.resource_suffix}"
   metastore_id  = var.metastore_id
   force_destroy = var.force_destroy
   azure_managed_identity {
-    access_connector_id = azurerm_databricks_access_connector.unity_catalog.id
+    access_connector_id = azurerm_databricks_access_connector.storage_access_identity.id
   }
 }
 
 resource "databricks_external_location" "external_location" {
   provider = databricks.workspace
 
-  credential_name = databricks_storage_credential.unity_catalog.name
-  name            = azurerm_storage_account.unity_catalog.name
+  credential_name = databricks_storage_credential.uc_registered_storage_identity.name
+  name            = azurerm_storage_account.data_storage_account.name
   force_destroy   = var.force_destroy
   url             = local.uc_abfss_url
 
