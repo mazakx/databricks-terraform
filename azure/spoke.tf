@@ -81,20 +81,22 @@ resource "databricks_disable_legacy_access_setting" "spoke" {
 
 
 module "spoke_catalog" {
-  source = "./modules/catalog"
+  source   = "./modules/catalog"
+  for_each = var.catalog_storage_accounts
 
   providers = {
     databricks.workspace = databricks.spoke_workspace
   }
 
-  catalog_name         = module.spoke_workspace.resource_suffix
-  is_default_namespace = true
+  catalogs             = each.value.catalogs
+  default_catalog_key  = each.value.default_catalog_key
+  storage_account_name = each.value.storage_account_name
 
   # Azure/Network parameters
   dns_zone_ids        = module.spoke_workspace.dns_zone_ids
   location            = var.location
   resource_group_name = module.spoke_workspace.resource_group_name
-  resource_suffix     = module.spoke_workspace.resource_suffix
+  resource_suffix     = "${module.spoke_workspace.resource_suffix}${each.key}"
   subnet_id           = module.spoke_workspace.subnet_ids.privatelink
   tags                = module.spoke_workspace.tags
 

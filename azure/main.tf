@@ -81,8 +81,13 @@ module "hub_catalog" {
     databricks.workspace = databricks.hub_workspace
   }
 
-  catalog_name         = var.sat_configuration.catalog_name
-  is_default_namespace = true
+  catalogs = {
+    sat = {
+      container_name = "catalog-data"
+      catalog_name   = var.sat_configuration.catalog_name
+    }
+  }
+  default_catalog_key = "sat"
 
   # Azure/Network settings
   dns_zone_ids        = module.serverless_workspace[0].dns_zone_ids

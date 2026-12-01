@@ -22,9 +22,9 @@ output "spoke_workspace_info" {
   }
 }
 
-output "spoke_workspace_catalog" {
-  description = "Name of the catalog created for the spoke workspace"
-  value       = module.spoke_catalog.catalog_name
+output "spoke_workspace_catalogs" {
+  description = "Catalog names grouped by storage account configuration"
+  value       = { for key, account in module.spoke_catalog : key => account.catalog_names }
 }
 
 output "spoke_workspace_network_cidr_blocks" {

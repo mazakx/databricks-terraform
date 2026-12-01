@@ -51,7 +51,7 @@ resource "azurerm_role_assignment" "sat_can_read_subscription" {
 #   count  = var.sat_configuration.enabled && var.create_hub ? 1 : 0
 
 #   # Update this as needed
-#   catalog_name = local.sat_catalog.catalog_name
+#   catalog_name = local.sat_catalog.catalog_names["sat"]
 
 #   tenant_id                       = data.azurerm_client_config.current.tenant_id
 #   subscription_id                 = var.subscription_id

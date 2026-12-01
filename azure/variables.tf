@@ -357,3 +357,45 @@ variable "create_spoke_network_policy" {
     error_message = "create_spoke_network_policy can only be true when create_hub is false. When create_hub is true, network policies are managed by the hub module."
   }
 }
+
+variable "catalog_storage_accounts" {
+  description = "Storage accounts and their container/catalog pairs. Each key forms part of resource names."
+  type = map(object({
+    storage_account_name = optional(string)
+    default_catalog_key  = optional(string)
+    catalogs = map(object({
+      container_name = string
+      catalog_name   = string
+      isolation_mode = optional(string, "ISOLATED")
+    }))
+  }))
+  default = {
+    medallion = {
+      default_catalog_key = "bronze"
+      catalogs = {
+        bronze = { container_name = "bronze", catalog_name = "bronze" }
+        silver = { container_name = "silver", catalog_name = "silver" }
+        gold   = { container_name = "gold", catalog_name = "gold" }
+      }
+    }
+  }
+
+  validation {
+    condition = length([
+      for account in values(var.catalog_storage_accounts) : account
+      if account.default_catalog_key != null
+    ]) <= 1
+    error_message = "Only one account may set the spoke workspace's default catalog."
+  }
+
+  validation {
+    condition = length(distinct(flatten([
+      for account in values(var.catalog_storage_accounts) : [
+        for catalog in values(account.catalogs) : lower(catalog.catalog_name)
+      ]
+      ]))) == length(flatten([
+      for account in values(var.catalog_storage_accounts) : keys(account.catalogs)
+    ]))
+    error_message = "Catalog names must be unique across all configured accounts."
+  }
+}

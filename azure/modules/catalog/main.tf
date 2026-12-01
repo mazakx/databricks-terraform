@@ -1,7 +1,6 @@
 locals {
   # If the user provides a storage account name, use it. If they do not, check if the resource_suffix was left defaulted. If it was, generate a unique storage account name, else use a non-unique storage account name (assuming the resource suffix is unique).
   storage_account_name   = coalesce(var.storage_account_name, "${module.naming.storage_account.name}uc")
-  uc_abfss_url           = "abfss://${azurerm_storage_container.storage_account_container.name}@${azurerm_storage_account.data_storage_account.primary_dfs_host}/"
   access_connector_mi_id = azurerm_databricks_access_connector.storage_access_identity.identity[0].principal_id
 }
 
@@ -23,12 +22,14 @@ resource "databricks_storage_credential" "uc_registered_storage_identity" {
 }
 
 resource "databricks_external_location" "external_location" {
+  for_each = var.catalogs
+
   provider = databricks.workspace
 
   credential_name = databricks_storage_credential.uc_registered_storage_identity.name
-  name            = azurerm_storage_account.data_storage_account.name
+  name            = "${azurerm_storage_account.data_storage_account.name}-${each.value.container_name}"
   force_destroy   = var.force_destroy
-  url             = local.uc_abfss_url
+  url             = "abfss://${azurerm_storage_container.storage_account_container[each.key].name}@${azurerm_storage_account.data_storage_account.primary_dfs_host}/"
 
   lifecycle {
     ignore_changes = [effective_file_event_queue]
@@ -36,20 +37,22 @@ resource "databricks_external_location" "external_location" {
 }
 
 resource "databricks_catalog" "catalog" {
+  for_each = var.catalogs
+
   provider = databricks.workspace
 
-  name           = var.catalog_name
-  storage_root   = databricks_external_location.external_location.url
+  name           = each.value.catalog_name
+  storage_root   = databricks_external_location.external_location[each.key].url
   force_destroy  = var.force_destroy
-  isolation_mode = var.catalog_isolation_mode
+  isolation_mode = each.value.isolation_mode
 }
 
 resource "databricks_default_namespace_setting" "this" {
   provider = databricks.workspace
 
-  count = var.is_default_namespace ? 1 : 0
+  count = var.default_catalog_key != null ? 1 : 0
 
   namespace {
-    value = databricks_catalog.catalog.name
+    value = databricks_catalog.catalog[var.default_catalog_key].name
   }
 }

@@ -33,7 +33,9 @@ resource "azurerm_storage_account" "data_storage_account" {
 
 # Define an Azure Storage Container resource
 resource "azurerm_storage_container" "storage_account_container" {
-  name                  = var.storage_container_name
+  for_each = var.catalogs
+
+  name                  = each.value.container_name
   storage_account_id    = azurerm_storage_account.data_storage_account.id
   container_access_type = "private"
 }
