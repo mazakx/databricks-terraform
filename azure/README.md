@@ -1,10 +1,10 @@
-# Databricks streaming project on Azure
+# Azure Databricks infrastructure with Terraform
 
 ## Project goals
 
-Stream cryptocurrency market data into a Databricks medallion architecture to gain practical experience with streaming technology and modelling streaming data.
+Learn how to deploy and adapt the Databricks Security Reference Architecture on Azure using Terraform, including private connectivity, network controls, managed identities, customer-managed encryption keys and reusable storage configuration.
 
-The other goal is to learn how to deploy Databricks securely in Azure using Terraform, including private connectivity, network controls, managed identities and customer-managed encryption keys.
+The original motivation was a cryptocurrency streaming and medallion architecture project. That workload is now being developed separately; this repository focuses on the Databricks infrastructure and its architecture independently of any particular data pipeline.
 
 ## Source and reference architecture
 
@@ -18,7 +18,7 @@ The starting point is the official [Databricks Security Reference Architecture (
 - Added a spoke NAT gateway, a Standard static public IP and associations to both Databricks compute subnets in [azure/spoke.tf](azure/spoke.tf).
 - Kept firewall removal and NAT addition in separate Git commits.
 
-NAT deployment and workload connectivity testing are still to be confirmed. Cryptocurrency ingestion and the medallion pipeline are the next stage of the project.
+NAT deployment and workload connectivity testing are still to be confirmed.
 
 ## Architecture decisions
 
@@ -26,13 +26,13 @@ NAT deployment and workload connectivity testing are still to be confirmed. Cryp
 
 Azure Firewall is too expensive for this project's needs. The replacement uses a NAT gateway and Standard static public IP in the spoke, associated with both Databricks compute subnets. This provides cheaper outbound connectivity, with the trade-off of losing the firewall's destination filtering. The firewall route table is no longer needed.
 
-### One storage account, separate medallion containers
+### Configurable storage accounts, containers and catalogs
 
-The planned layout uses one ADLS Gen2 account with separate `bronze`, `silver` and `gold` containers. The layers do not need independent networking, redundancy or throughput limits, so separate accounts would add unnecessary infrastructure. Unity Catalog will govern access to the layer schemas and tables.
+The storage configuration supports multiple container/catalog pairs within one ADLS Gen2 account, or separate accounts when independent infrastructure controls are needed. Unity Catalog governs access to the data. Container and catalog names are configurable so the module can serve different workloads.
 
 ### Retain the remaining hub services
 
-Key Vault and customer-managed keys are not requirements of the streaming project, but untangling their dependencies is not worth the time. The hub's serverless browser-authentication workspace and private endpoint remain because the current private authentication setup needs them.
+Key Vault and customer-managed keys remain from the reference architecture because untangling their dependencies is not currently a priority. The hub's serverless browser-authentication workspace and private endpoint remain because the current private authentication setup needs them.
 
 A future deployment in an organisation with compatible shared services could omit the project-owned hub and deploy only `rg-sra` and the Databricks-managed resource group. This would reuse those dependencies elsewhere, rather than eliminate them.
 
@@ -50,7 +50,7 @@ References: [NAT network design](https://learn.microsoft.com/en-us/azure/nat-gat
 
 ### Containers separate data; accounts separate infrastructure controls
 
-Containers can have different permissions and lifecycle rules, but share account-level networking, redundancy and throughput limits. Separate accounts are useful when those infrastructure requirements differ between layers.
+Containers can have different permissions and lifecycle rules, but share account-level networking, redundancy and throughput limits. Separate accounts are useful when those infrastructure requirements differ between datasets or workloads.
 
 ### Existing environments need integration with shared infrastructure
 
