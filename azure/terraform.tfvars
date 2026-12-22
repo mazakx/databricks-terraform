@@ -8,3 +8,8 @@ workspace_vnet          = { cidr = "10.101.0.0/16" }
 catalog_force_destroy   = true
 metastore_force_destroy = true
 sat_force_destroy       = true
+
+# Use a VM family with sufficient UK South quota for the driver and worker.
+classic_compute = {
+  node_type_id = "Standard_D4ds_v6"
+}

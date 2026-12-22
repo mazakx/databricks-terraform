@@ -399,3 +399,29 @@ variable "catalog_storage_accounts" {
     error_message = "Catalog names must be unique across all configured accounts."
   }
 }
+
+variable "classic_compute" {
+  description = "Classic development cluster in the spoke workspace. Null runtime/node values use workspace-supported lookups."
+  type = object({
+    enabled                 = optional(bool, true)
+    spark_version           = optional(string)
+    node_type_id            = optional(string)
+    num_workers             = optional(number, 1)
+    autotermination_minutes = optional(number, 20)
+  })
+  default = {}
+
+  validation {
+    condition     = var.classic_compute.num_workers >= 1 && floor(var.classic_compute.num_workers) == var.classic_compute.num_workers
+    error_message = "Standard access mode requires at least one worker; num_workers must be a positive integer."
+  }
+
+  validation {
+    condition = (
+      var.classic_compute.autotermination_minutes >= 10 &&
+      var.classic_compute.autotermination_minutes <= 10000 &&
+      floor(var.classic_compute.autotermination_minutes) == var.classic_compute.autotermination_minutes
+    )
+    error_message = "Set auto-termination to an integer between 10 and 10000 minutes."
+  }
+}

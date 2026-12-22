@@ -15,10 +15,10 @@ The starting point is the official [Databricks Security Reference Architecture (
 - Deployed the original infrastructure and investigated how its Azure and Databricks resources fit together.
 - Removed the hub firewall configuration and its dependent routes, IP group, subnet, variables and outputs, while preserving the shared networking module.
 - Successfully validated, planned and applied the configuration without Azure Firewall.
-- Added a spoke NAT gateway, a Standard static public IP and associations to both Databricks compute subnets in [azure/spoke.tf](azure/spoke.tf).
+- Added a spoke NAT gateway, a Standard static public IP and associations to both Databricks compute subnets in [spoke.tf](spoke.tf).
+- Added configurable classic development compute in the spoke workspace, including idle auto-termination and an explicit VM type override after encountering Azure quota limits.
 - Kept firewall removal and NAT addition in separate Git commits.
 
-NAT deployment and workload connectivity testing are still to be confirmed.
 
 ## Architecture decisions
 
@@ -36,11 +36,25 @@ Key Vault and customer-managed keys remain from the reference architecture becau
 
 A future deployment in an organisation with compatible shared services could omit the project-owned hub and deploy only `rg-sra` and the Databricks-managed resource group. This would reuse those dependencies elsewhere, rather than eliminate them.
 
+### Classic development compute
+
+The regular spoke workspace has a Terraform-defined cluster with Standard access mode for Unity Catalog, one driver and one worker, and 20-minute idle auto-termination. Worker count is fixed; autoscaling is not enabled. The runtime defaults to the latest workspace-supported LTS release. Settings are exposed through `classic_compute` in [variables.tf](variables.tf), with overrides in [terraform.tfvars](terraform.tfvars).
+
+The current override selects `Standard_D4ds_v6`: each VM has four vCPUs and 16 GB RAM, so the driver and worker require eight vCPUs in total. This is separate from the hub's serverless-only browser-authentication workspace. Terminating the cluster stops its compute while retaining its configuration and persisted storage data; storage and other infrastructure can continue to incur charges.
+
 ### Shared foundation before independent spokes
 
 The reference deployment currently places the catalog's storage account and container in the spoke resource group. For this project's intended design, shared catalog storage should live in the hub, where multiple spokes can use it without tying its existence to one workload. The hub and shared services would be deployed first, followed by independent spokes. This requires changing the standard Terraform configuration to manage the hub and spokes separately and pass shared-resource details between them. This is planned, not implemented.
 
 ## Discoveries along the way
+
+### Supported VM types still need Azure quota
+
+The initial automatic node lookup selected `Standard_D4as_v5`, but this subscription had zero DASv5-family vCPU quota in UK South. Switching to the explicit `Standard_D4ds_v6` override selected a Databricks-supported family with enough quota. Both regional and VM-family quotas must accommodate the driver and workers; quota does not guarantee live capacity.
+
+The zero allowance was a starting subscription limit for that VM family in the UK South region, not evidence that Azure had run out of servers or would never grant access. Quotas control permitted usage; capacity is the hardware available when a deployment runs. Requesting a quota increase was one option, but choosing an eligible VM family with sufficient existing quota avoided that step. The cluster needed eight vCPUs across its driver and worker, which fitted the regional limit but exceeded the original family's zero allowance.
+
+Runtime and node-type lookups must wait for workspace creation and admin setup, so both data sources explicitly depend on the workspace module. Terraform also waits for a cluster to reach `RUNNING`; seeing it in the UI while it reports “Starting Spark” does not mean creation has finished.
 
 ### NAT and firewall placement work differently
 

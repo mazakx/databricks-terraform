@@ -304,3 +304,56 @@ resource "azurerm_subnet_nat_gateway_association" "spoke" {
   subnet_id      = module.spoke_network[0].subnet_ids[each.key]
   nat_gateway_id = azurerm_nat_gateway.spoke[0].id
 }
+
+# Classic compute runs in the regular spoke workspace, separate from the
+# serverless-only browser-authentication workspace in the hub.
+data "databricks_spark_version" "spoke_classic_lts" {
+  provider = databricks.spoke_workspace
+  count    = var.classic_compute.enabled && var.classic_compute.spark_version == null ? 1 : 0
+
+  long_term_support = true
+  latest            = true
+
+  # Defer the workspace API lookup until creation and admin setup are complete.
+  depends_on = [module.spoke_workspace]
+}
+
+data "databricks_node_type" "spoke_classic_small" {
+  provider = databricks.spoke_workspace
+  count    = var.classic_compute.enabled && var.classic_compute.node_type_id == null ? 1 : 0
+
+  category      = "General Purpose"
+  min_cores     = 4
+  min_memory_gb = 16
+
+  # The workspace provider's host is unavailable during a fresh deployment plan.
+  depends_on = [module.spoke_workspace]
+}
+
+resource "databricks_cluster" "spoke_classic" {
+  provider = databricks.spoke_workspace
+  count    = var.classic_compute.enabled ? 1 : 0
+
+  cluster_name = "${var.resource_suffix}-classic-dev"
+  spark_version = (
+    var.classic_compute.spark_version != null ? var.classic_compute.spark_version :
+    data.databricks_spark_version.spoke_classic_lts[0].id
+  )
+  node_type_id = (
+    var.classic_compute.node_type_id != null ? var.classic_compute.node_type_id :
+    data.databricks_node_type.spoke_classic_small[0].id
+  )
+  num_workers             = var.classic_compute.num_workers
+  data_security_mode      = "USER_ISOLATION"
+  runtime_engine          = "STANDARD"
+  autotermination_minutes = var.classic_compute.autotermination_minutes
+  custom_tags             = var.tags
+
+  # Start compute after workspace configuration and managed outbound connectivity
+  # are ready. Existing workspace networks must supply their own egress.
+  depends_on = [
+    module.spoke_workspace,
+    azurerm_nat_gateway_public_ip_association.spoke,
+    azurerm_subnet_nat_gateway_association.spoke,
+  ]
+}

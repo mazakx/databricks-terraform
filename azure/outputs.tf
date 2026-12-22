@@ -42,3 +42,8 @@ output "spoke_network_policy_id" {
   description = "ID of the spoke network policy, if created"
   value       = length(databricks_account_network_policy.spoke) > 0 ? databricks_account_network_policy.spoke[0].network_policy_id : null
 }
+
+output "spoke_classic_cluster_id" {
+  description = "Classic development cluster ID, or null when disabled."
+  value       = try(databricks_cluster.spoke_classic[0].id, null)
+}
